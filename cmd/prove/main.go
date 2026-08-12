@@ -55,4 +55,13 @@ func main() {
 		return
 	}
 	fmt.Println("added id: ", id3)
+
+	list, err := st.List("2026-08-11", "2026-08-12")
+	if err != nil {
+		fmt.Println("failed to get the list: ", err)
+		return
+	}
+	for _, e := range list {
+		fmt.Printf("%v\n", e)
+	}
 }

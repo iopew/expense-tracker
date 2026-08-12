@@ -44,3 +44,30 @@ func (s *Store) Add(e model.Expense) (int64, error) {
 	}
 	return id, nil
 }
+
+
+func (s *Store) List(from, to string) ([]model.Expense, error) {
+	rows, err := s.db.Query(`
+	SELECT id, amount, description, date, source
+	FROM expenses
+	WHERE date BETWEEN ? AND ?
+	ORDER BY date
+	`, from, to)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var expenses []model.Expense
+	for rows.Next() {
+		var e model.Expense
+		if err := rows.Scan(&e.ID, &e.Amount, &e.Description, &e.Date, &e.Source); err != nil {
+			return nil, err
+		}
+		expenses = append(expenses, e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return expenses, nil
+
+}
