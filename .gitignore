@@ -1,0 +1,11 @@
+# databases
+*.db
+*.db-journal
+*.sqlite
+
+# macOS
+.DS_Store
+
+# binaries
+expense
+prove

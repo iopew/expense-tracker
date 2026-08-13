@@ -7,3 +7,9 @@ type Expense struct {
 	Date        string
 	Source      string
 }
+
+type Summary struct {
+	Total int64
+	Count int64
+	Max   int64
+}

@@ -64,4 +64,10 @@ func main() {
 	for _, e := range list {
 		fmt.Printf("%v\n", e)
 	}
+
+	summary, err := st.Summary("2026-08-11", "2026-08-12")
+	if err != nil {
+		fmt.Println("failed to summarize: ", err)
+	}
+	fmt.Println(summary)
 }

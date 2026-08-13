@@ -45,7 +45,6 @@ func (s *Store) Add(e model.Expense) (int64, error) {
 	return id, nil
 }
 
-
 func (s *Store) List(from, to string) ([]model.Expense, error) {
 	rows, err := s.db.Query(`
 	SELECT id, amount, description, date, source
@@ -70,4 +69,28 @@ func (s *Store) List(from, to string) ([]model.Expense, error) {
 	}
 	return expenses, nil
 
+}
+
+func (s *Store) Summary(from, to string) (model.Summary, error) {
+	row := s.db.QueryRow(`
+	SELECT COUNT(*), SUM(amount), MAX(amount)
+	FROM expenses
+	WHERE date BETWEEN ? AND ?
+	`, from, to)
+
+	var count int64
+	var total, max sql.NullInt64
+
+	err := row.Scan(&total, &count, &max) 
+	if err != nil {
+		return 	model.Summary{}, nil
+	}
+	summary := model.Summary{Count: count}
+	if total.Valid {
+		summary.Total = total.Int64
+	}
+	if max.Valid {
+		summary.Max = max.Int64
+	}
+	return summary, nil
 }
