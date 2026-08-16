@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My expenses</title>
+</head>
+<body>
+    <h1>My expenses</h1>
+    <div id="form">
+        <form method="post" action="/expenses/add">
+        <input type="text" name="description" placeholder="what did you buy?">
+        <input type="number" name="amount" placeholder="how much did you spend in so'm?">
+        <input type="date" name="date">
+        <button type="submit">Add</button>
+        </form>
+    </div>
+    <div id="table">
+        <table>
+            <tr><th>Date</th><th>Description</th><th>Amount</th></tr>
+            {{range .Expenses}}
+            <tr>
+                <td>{{.Date}}</td>
+                <td>{{.Description}}</td>
+                <td>{{.Amount}}</td>
+            </tr>
+            {{end}}
+        </table>
+    </div>
+</body>
+</html>

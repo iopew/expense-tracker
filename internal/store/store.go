@@ -81,9 +81,9 @@ func (s *Store) Summary(from, to string) (model.Summary, error) {
 	var count int64
 	var total, max sql.NullInt64
 
-	err := row.Scan(&total, &count, &max) 
+	err := row.Scan(&total, &count, &max)
 	if err != nil {
-		return 	model.Summary{}, nil
+		return model.Summary{}, nil
 	}
 	summary := model.Summary{Count: count}
 	if total.Valid {
