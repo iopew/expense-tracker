@@ -81,7 +81,7 @@ func (s *Store) Summary(from, to string) (model.Summary, error) {
 	var count int64
 	var total, max sql.NullInt64
 
-	err := row.Scan(&total, &count, &max)
+	err := row.Scan(&count, &total, &max)
 	if err != nil {
 		return model.Summary{}, nil
 	}
@@ -93,4 +93,11 @@ func (s *Store) Summary(from, to string) (model.Summary, error) {
 		summary.Max = max.Int64
 	}
 	return summary, nil
+}
+
+func (s *Store) Delete(id int64) error {
+	_, err := s.db.Exec(`
+	DELETE FROM expenses WHERE id = ?
+	`, id)
+	return err
 }

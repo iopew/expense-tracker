@@ -9,10 +9,17 @@
     <h1>My expenses</h1>
     <div id="form">
         <form method="post" action="/expenses/add">
-        <input type="text" name="description" placeholder="what did you buy?">
-        <input type="number" name="amount" placeholder="how much did you spend in so'm?">
-        <input type="date" name="date">
-        <button type="submit">Add</button>
+            <input type="text" name="description" placeholder="what did you buy?">
+            <input type="number" name="amount" placeholder="how much did you spend in so'm?">
+            <input type="date" name="date">
+            <button type="submit">Add</button>
+        </form>
+    </div>
+    <div id="range-filter">
+        <form method="get" action="/expenses">
+            <input type="date" name="from">
+            <input type="date" name="to">
+            <button type="sumbit">Filter</button>
         </form>
     </div>
     <div id="table">
@@ -23,9 +30,20 @@
                 <td>{{.Date}}</td>
                 <td>{{.Description}}</td>
                 <td>{{.Amount}}</td>
+                <td>
+                    <form method="post" action="/expenses/delete">
+                        <input type="hidden" name="id" value="{{.ID}}">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
             </tr>
             {{end}}
         </table>
+        <div id="summary">
+            <h3>Summary</h3>
+            <p>{{.Summary.Count}} overall expenses <br> total spent: {{.Summary.Total}} <br> biggest: {{.Summary.Max}}</p>
+            <p></p>
+        </div>
     </div>
 </body>
 </html>

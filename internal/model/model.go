@@ -9,7 +9,7 @@ type Expense struct {
 }
 
 type Summary struct {
-	Total int64
 	Count int64
+	Total int64
 	Max   int64
 }

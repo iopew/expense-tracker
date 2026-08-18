@@ -16,12 +16,27 @@ func ListPage(st *store.Store) http.HandlerFunc {
 		log.Fatal(err)
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
-		list, err := st.List("0001-01-01", "9999-12-31")
+		from := r.URL.Query().Get("from")
+		to := r.URL.Query().Get("to")
+		if from == "" {
+			from = "0001-01-01"
+		}
+		if to == "" {
+			to = "9999-12-31"
+		}
+		list, err := st.List(from, to)
 		if err != nil {
 			fmt.Println("failed to list:", err)
 			return
 		}
-		data := struct{ Expenses []model.Expense }{Expenses: list}
+		summary, err := st.Summary(from, to)
+		if err != nil {
+			fmt.Println("failed to summarize:", err)
+		}
+		data := struct {
+			Expenses []model.Expense
+			Summary  model.Summary
+		}{Expenses: list, Summary: summary}
 		if err := tmpl.Execute(w, data); err != nil {
 			fmt.Println("failed to render:", err)
 		}
@@ -49,6 +64,22 @@ func AddExpense(st *store.Store) http.HandlerFunc {
 		)
 		if err != nil {
 			fmt.Println("failed to add:", err)
+			return
+		}
+		http.Redirect(w, r, "/expenses", http.StatusSeeOther)
+	}
+}
+
+func DeleteExpense(st *store.Store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		idStr := r.FormValue("id")
+		id, err := strconv.ParseInt(idStr, 10, 64)
+		if err != nil {
+			fmt.Println("bad id:", err)
+			return
+		}
+		if err := st.Delete(id); err != nil {
+			fmt.Println("failed to delete:", err)
 			return
 		}
 		http.Redirect(w, r, "/expenses", http.StatusSeeOther)
