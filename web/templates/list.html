@@ -15,6 +15,12 @@
             <button type="submit">Add</button>
         </form>
     </div>
+    <div id="cheque">
+        <form method="post" action="/expenses/cheque" enctype="multipart/form-data">
+            <input type="file" name="cheque">
+            <button type="submit">Parse</button>
+        </form>
+    </div>
     <div id="range-filter">
         <form method="get" action="/expenses">
             <input type="date" name="from">

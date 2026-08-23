@@ -5,9 +5,12 @@ import (
 	"expense-tracker/internal/store"
 	"fmt"
 	"html/template"
+	"io"
 	"log"
 	"net/http"
 	"strconv"
+
+	"github.com/ledongthuc/pdf"
 )
 
 func ListPage(st *store.Store) http.HandlerFunc {
@@ -81,6 +84,67 @@ func DeleteExpense(st *store.Store) http.HandlerFunc {
 		if err := st.Delete(id); err != nil {
 			fmt.Println("failed to delete:", err)
 			return
+		}
+		http.Redirect(w, r, "/expenses", http.StatusSeeOther)
+	}
+}
+
+func ChequeExpense(st *store.Store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		file, _, err := r.FormFile("cheque")
+		if err != nil {
+			fmt.Println("no cheque file: ", err)
+			http.Redirect(w, r, "/expenses", http.StatusSeeOther)
+			return
+		}
+		defer file.Close()
+
+		size, _ := file.Seek(0, io.SeekEnd)
+		file.Seek(0, io.SeekStart)
+
+		reader, err := pdf.NewReader(file, size)
+		if err != nil {
+			fmt.Println("failed to read the file: ", err)
+			http.Redirect(w, r, "/expenses", http.StatusSeeOther)
+			return
+		}
+
+		var text string
+		for i := 1; i <= reader.NumPage(); i++ {
+			page := reader.Page(i)
+			if page.V.IsNull() {
+				continue
+			}
+			t, err := page.GetPlainText(nil)
+			if err != nil {
+				fmt.Println("failed to get text from page: ", err)
+				http.Redirect(w, r, "/expenses", http.StatusSeeOther)
+				return
+			}
+			text += t
+		}
+
+		date, items, err := parseCheque(text)
+		if err != nil {
+			fmt.Println("faled to parse the cheque: ", err)
+			http.Redirect(w, r, "/expenses", http.StatusSeeOther)
+			return
+		}
+
+		for _, item := range items {
+			_, err = st.Add(
+				model.Expense{
+					Amount:      item.Amount,
+					Description: item.Description,
+					Date:        date,
+					Source:      "cheque",
+				},
+			)
+			if err != nil {
+				fmt.Println("failed to add items from cheque: ", err)
+				http.Redirect(w, r, "/expenses", http.StatusSeeOther)
+				return
+			}
 		}
 		http.Redirect(w, r, "/expenses", http.StatusSeeOther)
 	}
