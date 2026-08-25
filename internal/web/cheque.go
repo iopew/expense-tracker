@@ -16,9 +16,10 @@ type ChequeItem struct {
 
 var (
 	datePattern = regexp.MustCompile(`\d{2}/\d{2}/\d{4}`)
-	itemNum     = regexp.MustCompile(`^\d+\. `)
-	amountIn    = regexp.MustCompile(`= ([\d ]+,\d{2})`)
+	itemNum     = regexp.MustCompile(`^\d+[.,] `)
+	amountIn    = regexp.MustCompile(`[-=] ([\d ]+,\d{2})`)
 	bareMoney   = regexp.MustCompile(`^[\d ]+,\d{2}$`)
+	endMoney = regexp.MustCompile(`([\d ]+,\d{2})\s*$`)
 )
 
 func parseAmount(s string) int64 {
@@ -60,8 +61,19 @@ loop:
 		case itemNum.MatchString(trimmed):
 			desc = itemNum.ReplaceAllString(trimmed, "")
 			desc = cleanDesc(desc)
-		case strings.Contains(trimmed, "TO'LOV UCHUN"):
+			desc = strings.TrimSpace(endMoney.ReplaceAllString(desc, ""))
+			if m := endMoney.FindStringSubmatch(trimmed); m != nil {
+				items = append(items, ChequeItem{
+					Description: desc,
+					Amount: parseAmount(m[1]),
+				})
+			}
+		case strings.Contains(strings.ToLower(trimmed), "to'lov uchun"):
 			inTotal = true
+			if m := endMoney.FindStringSubmatch(trimmed); m != nil {
+				total = parseAmount(m[1])
+				break loop
+			}
 		case amountIn.MatchString(trimmed) && desc != "":
 			items = append(items, ChequeItem{
 				Description: desc,
