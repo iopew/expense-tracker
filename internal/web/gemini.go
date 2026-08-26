@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-func geminiExtract(imagePath string) (string, []ChequeItem, error) {
+func geminiExtract(data []byte) (string, []ChequeItem, error) {
 	apiKey := os.Getenv("GEMINI_API_KEY")
 	if apiKey == "" {
 		if b, err := os.ReadFile(".env"); err == nil {
@@ -27,28 +27,9 @@ func geminiExtract(imagePath string) (string, []ChequeItem, error) {
 		}
 	}
 
-	f, err := os.Open(imagePath)
-	if err != nil {
-		return "", nil, err
-	}
-
-	defer f.Close()
-
-	buf := make([]byte, 512)
-	n, _ := f.Read(buf)
-	mime := http.DetectContentType(buf[:n])
-	
+	mime := http.DetectContentType(data)
 	if mime == "application/octet-stream" {
-		if strings.HasSuffix(strings.ToLower(imagePath), ".png") {
-			mime = "image/png"
-		} else if strings.HasSuffix(strings.ToLower(imagePath), ".jpg") || strings.HasSuffix(strings.ToLower(imagePath), ".jpeg") {
-			mime = "image/jpeg"
-		}
-	}
-	f.Seek(0, io.SeekStart)
-	data, err := io.ReadAll(f)
-	if err != nil {
-		return "", nil, err
+		mime = "image/jpeg"
 	}
 	b64 := base64.StdEncoding.EncodeToString(data)
 
@@ -78,7 +59,7 @@ func geminiExtract(imagePath string) (string, []ChequeItem, error) {
 	var gr struct {
 		Candidates []struct {
 			Content struct {
-				Parts []struct{
+				Parts []struct {
 					Text string `json:"text"`
 				} `json:"parts"`
 			} `json:"content"`
@@ -96,12 +77,12 @@ func geminiExtract(imagePath string) (string, []ChequeItem, error) {
 	raw = strings.TrimPrefix(raw, "```")
 	raw = strings.TrimSuffix(raw, "```")
 	raw = strings.TrimSpace(raw)
-	
+
 	var out struct {
-		Date string `json:"date"`
+		Date  string `json:"date"`
 		Items []struct {
-			Desc string `json:"desc"`
-			Amount int64 `json:"amount"`
+			Desc   string `json:"desc"`
+			Amount int64  `json:"amount"`
 		} `json:"items"`
 		Total int64 `json:"total"`
 	}
@@ -110,7 +91,7 @@ func geminiExtract(imagePath string) (string, []ChequeItem, error) {
 		return "", nil, fmt.Errorf("json parse %v raw: %s", err, raw)
 	}
 	items := make([]ChequeItem, len(out.Items))
-	
+
 	for i, item := range out.Items {
 		items[i] = ChequeItem{Description: strings.TrimSpace(item.Desc), Amount: item.Amount}
 	}
