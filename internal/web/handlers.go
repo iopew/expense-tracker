@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
+	"net/url"
 	"github.com/ledongthuc/pdf"
 )
 
@@ -41,7 +41,8 @@ func ListPage(st *store.Store) http.HandlerFunc {
 		data := struct {
 			Expenses []model.Expense
 			Summary  model.Summary
-		}{Expenses: list, Summary: summary}
+			Flash string
+		}{Expenses: list, Summary: summary, Flash: r.URL.Query().Get("err")}
 		if err := tmpl.Execute(w, data); err != nil {
 			fmt.Println("failed to render:", err)
 		}
@@ -57,6 +58,8 @@ func AddExpense(st *store.Store) http.HandlerFunc {
 		amount, err := strconv.ParseInt(amountStr, 10, 64)
 		if err != nil {
 			fmt.Println("bad amount:", err)
+			msg := fmt.Sprintf("bad amount: %v", err)
+			http.Redirect(w, r, "/expenses?err="+url.QueryEscape(msg), http.StatusSeeOther)
 			return
 		}
 		_, err = st.Add(
@@ -200,8 +203,9 @@ func ChequeExpense(st *store.Store) http.HandlerFunc {
 
 		date, items, err := parseCheque(text)
 		if err != nil {
-			fmt.Println("faled to parse the cheque: ", err)
-			http.Redirect(w, r, "/expenses", http.StatusSeeOther)
+			fmt.Println("failed to parse the cheque: ", err)
+			msg := fmt.Sprintf("cheque rejected: %v", err)
+			http.Redirect(w, r, "/expenses?err="+url.QueryEscape(msg), http.StatusSeeOther)
 			return
 		}
 		for _, item := range items {

@@ -1,0 +1,155 @@
+/* ===== expense-tracker — Milestone 6 polish ===== */
+
+:root {
+    --bg: #eef1f5;
+    --card: #ffffff;
+    --ink: #1a2233;
+    --muted: #66707f;
+    --line: #e3e7ee;
+    --accent: #2563eb;
+    --accent-dark: #1d4ed8;
+    --danger-bg: #fef2f2;
+    --danger-ink: #b91c1c;
+    --danger-line: #fecaca;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(16, 24, 40, .07), 0 4px 14px rgba(16, 24, 40, .05);
+}
+
+* {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    max-width: 860px;
+    margin: 2.5rem auto;
+    padding: 0 1rem;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+}
+
+h1 {
+    font-size: 1.75rem;
+    letter-spacing: -.02em;
+    margin-bottom: 1.25rem;
+}
+
+h3 {
+    margin: 0 0 .5rem;
+    font-size: 1rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+/* ---- cards ---- */
+#form, #cheque, #range-filter, #table, #summary {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+/* ---- forms ---- */
+form {
+    display: flex;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+input, button {
+    padding: .55rem .75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: .95rem;
+    background: #fff;
+    color: var(--ink);
+    transition: border-color .15s, box-shadow .15s;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+}
+
+button {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--accent-dark);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+/* ---- table ---- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: .65rem .75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+}
+
+th {
+    font-weight: 600;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+td:nth-child(3) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- source pills ---- */
+.pill_manual, .pill_cheque {
+    display: inline-block;
+    padding: .15rem .6rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.pill_manual { background: #e5e7eb; color: #374151; }
+.pill_cheque { background: #dbeafe; color: var(--accent-dark); }
+
+/* ---- flash error banner ---- */
+.flash {
+    background: var(--danger-bg);
+    color: var(--danger-ink);
+    border: 1px solid var(--danger-line);
+    padding: .75rem 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.25rem;
+    font-weight: 500;
+}
+
+/* ---- summary ---- */
+#summary p {
+    margin: .25rem 0;
+    font-size: 1.05rem;
+}

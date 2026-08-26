@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My expenses</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
     <h1>My expenses</h1>
+    {{if .Flash}}<div class="flash">{{.Flash}}</div>{{end}}
     <div id="form">
         <form method="post" action="/expenses/add">
             <input type="text" name="description" placeholder="what did you buy?">
