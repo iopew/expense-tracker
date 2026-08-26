@@ -196,15 +196,6 @@ func ChequeExpense(st *store.Store) http.HandlerFunc {
 				http.Redirect(w, r, "/expenses", http.StatusSeeOther)
 				return
 			}
-				cmd := exec.Command("tesseract", tmpPng.Name(), "stdout", "-l", "eng")
-				out, err := cmd.Output()
-				if err != nil {
-					fmt.Println("tesseract failed: ", err)
-					http.Redirect(w, r, "/expenses", http.StatusSeeOther)
-					return
-				}
-				text += string(out)
-				usedOCR = true
 			}
 		} else {
 			tmp, err := os.CreateTemp("", "cheque-*.png")
@@ -249,15 +240,6 @@ func ChequeExpense(st *store.Store) http.HandlerFunc {
 				http.Redirect(w, r, "/expenses", http.StatusSeeOther)
 				return
 			}
-			cmd := exec.Command("tesseract", tmp.Name(), "stdout", "-l", "eng")
-			out, err := cmd.Output()
-			if err != nil {
-				fmt.Println("tesseract failed: ", err)
-				http.Redirect(w, r, "/expenses", http.StatusSeeOther)
-				return
-			}
-			text += string(out)
-			usedOCR = true
 		}
 
 		date, items, err := parseCheque(text)
